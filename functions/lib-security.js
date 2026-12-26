@@ -7,7 +7,7 @@
   }
 } */
 
-import { json } from "../system/serverless";
+import { json } from "../lib/http.js";
 
 export default async () => json({ error: "Not found" }, { status: 404 });
 

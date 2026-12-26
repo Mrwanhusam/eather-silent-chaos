@@ -7,7 +7,7 @@
   }
 } */
 
-import { json } from "../system/serverless";
+import { json } from "../lib/http.js";
 import { editToken } from "./lib-security.js";
 
 export default async () => json({ error: "Not found" }, { status: 404 });

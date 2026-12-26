@@ -7,7 +7,7 @@
   }
 } */
 
-import { route, json, readBody, error } from "../system/serverless";
+import { route, json, readBody, error } from "../lib/http.js";
 import { sessionOk, rlCount, rlHit } from "./lib-security.js";
 
 const STATUSES = ["Open", "Replied", "Closed"];

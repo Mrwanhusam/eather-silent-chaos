@@ -7,7 +7,7 @@
   }
 } */
 
-import { route, error } from "../system/serverless";
+import { route, error } from "../lib/http.js";
 import { rateLimited, safeEq } from "./lib-security.js";
 import { sendText, emailOwner, waPhone } from "./lib-whatsapp.js";
 

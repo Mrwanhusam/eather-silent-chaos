@@ -7,7 +7,7 @@
   }
 } */
 
-import { route, json, error } from "../system/serverless";
+import { route, json, error } from "../lib/http.js";
 import { receiptTokenOk, rateLimited, normReceiptId } from "./lib-security.js";
 
 export default route({

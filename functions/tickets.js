@@ -8,7 +8,7 @@
   }
 } */
 
-import { route, json, readBody, error } from "../system/serverless";
+import { route, json, readBody, error } from "../lib/http.js";
 import { rateLimited } from "./lib-security.js";
 
 const TOPICS = ["Order", "Sizing", "Shipping", "Exchange/Return", "Other"];
