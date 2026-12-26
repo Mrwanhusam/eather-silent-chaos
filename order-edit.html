@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit your order — EATHER</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#eceae6;padding:24px 14px;font-family:Inter,Arial,sans-serif;color:#111;line-height:1.5}
+.w{max-width:620px;margin:0 auto}
+.logo{text-align:center;font:800 22px Archivo,Arial,sans-serif;letter-spacing:.5em;padding:6px 0 18px 10px}
+.c{background:#fbfaf8;border:1px solid #e2e0dc;border-radius:12px;padding:22px;margin-bottom:14px;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+h1{font:700 20px Archivo,Arial,sans-serif;margin-bottom:4px}
+h2{font:600 11px Inter,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a8a8a;margin-bottom:12px}
+.m{color:#6b6b6b;font-size:13px}
+label{display:block;font:500 12px Inter,Arial,sans-serif;color:#555;margin:10px 0 4px}
+input,select{width:100%;border:1px solid #d6d4d0;border-radius:8px;padding:11px 12px;font:15px Inter,Arial,sans-serif;background:#fff;color:#111}
+.row{display:grid;grid-template-columns:1fr 84px 70px 36px;gap:8px;align-items:end;margin-bottom:8px}
+.x{border:1px solid #d6d4d0;background:#fff;border-radius:8px;height:44px;cursor:pointer;font-size:18px}
+button.b{display:block;width:100%;background:#000;color:#fff;border:0;border-radius:999px;padding:14px;font:500 12px Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;margin-top:14px}
+button.g{background:#fff;color:#111;border:1px solid #111}
+button:disabled{opacity:.5}
+.tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px;color:#555}.tot .f{font-weight:700;font-size:17px;color:#111;border-top:1px solid #e2e0dc;margin-top:6px;padding-top:8px}
+.err{color:#b91c1c;font-size:13px;margin-top:10px;min-height:1em}
+.ok{text-align:center;padding:30px 10px}
+@media(max-width:520px){.row{grid-template-columns:1fr 1fr}}
+</style></head><body><div class="w"><div class="logo">EATHER</div><div id="app"><div class="c m">Loading…</div></div></div>
+<script>
+const A=document.getElementById("app"),q=new URLSearchParams(location.search),ID=(q.get("id")||"").trim(),T=(q.get("t")||"").trim();
+let D=null,items=[];
+const eg=n=>Number(n||0).toLocaleString("en",{maximumFractionDigits:2})+" EGP";
+const el=(t,p,k)=>{const e=document.createElement(t);Object.assign(e,p||{});(k||[]).forEach(c=>e.append(c));return e};
+function msg(t,s){A.replaceChildren(el("div",{className:"c ok"},[el("h1",{textContent:t}),el("p",{className:"m",textContent:s||""})]))}
+function est(){return items.reduce((a,i)=>a+(D.catalogue.find(c=>c.id==i.id)||{price:0}).price*i.qty,0)}
+function draw(){
+ const f=el("div");
+ const ic=el("div",{className:"c"},[el("h2",{textContent:"Items"})]);
+ items.forEach((it,ix)=>{
+  const sel=el("select");D.catalogue.forEach(c=>sel.append(el("option",{value:c.id,textContent:c.name+" — "+eg(c.price),selected:c.id==it.id})));sel.onchange=()=>{it.id=sel.value;draw0()};
+  const sz=el("select");D.sizes.forEach(s=>sz.append(el("option",{value:s,textContent:s,selected:s==it.size})));sz.onchange=()=>{it.size=sz.value};
+  const qt=el("input",{type:"number",min:1,max:20,value:it.qty,inputMode:"numeric"});qt.oninput=()=>{it.qty=Math.max(1,Math.min(20,parseInt(qt.value)||1));draw0()};
+  const rm=el("button",{className:"x",type:"button",textContent:"×",title:"Remove"});rm.onclick=()=>{if(items.length>1){items.splice(ix,1);draw()}};
+  ic.append(el("div",{className:"row"},[sel,sz,qt,rm]));
+ });
+ const add=el("button",{className:"b g",type:"button",textContent:"Add an item"});add.onclick=()=>{items.push({id:D.catalogue[0].id,size:D.sizes[1]||D.sizes[0],qty:1});draw()};ic.append(add);
+ const dc=el("div",{className:"c"},[el("h2",{textContent:"Delivery"})]);
+ const fld=(l,k,t)=>{const i=el("input",{type:t||"text",value:D[k]||""});i.id="f_"+k;dc.append(el("label",{textContent:l,htmlFor:i.id}),i);i.oninput=()=>{D[k]=i.value}};
+ fld("Address","address");fld("City","city");
+ const z=el("select",{id:"f_zone"});Object.keys(D.zones).forEach(k=>z.append(el("option",{value:k,textContent:k+" — "+eg(D.zones[k]),selected:k==D.zone})));z.onchange=()=>{D.zone=z.value;draw0()};
+ dc.append(el("label",{textContent:"Shipping zone",htmlFor:"f_zone"}),z);fld("Phone number","phone","tel");
+ const tc=el("div",{className:"c tot",id:"tot"});
+ const sv=el("button",{className:"b",type:"button",id:"sv",textContent:"Save changes"});sv.onclick=save;
+ const er=el("div",{className:"err",id:"er",role:"alert"});
+ f.append(ic,dc,tc,sv,er);
+ A.replaceChildren(el("div",{className:"c"},[el("h1",{textContent:"Edit order "+D.id}),el("p",{className:"m",textContent:"Change your items, address or phone. Totals are recalculated when you save."})]),f);draw0();
+}
+function draw0(){const sub=est(),ship=D.zones[D.zone]||0,t=document.getElementById("tot");if(!t)return;t.replaceChildren(el("h2",{textContent:"Estimated total"}),el("div",{},[el("span",{textContent:"Subtotal"}),el("span",{textContent:eg(sub)})]),el("div",{},[el("span",{textContent:"Shipping"}),el("span",{textContent:eg(ship)})]),el("div",{className:"f"},[el("span",{textContent:"Total"}),el("span",{textContent:eg(sub+ship)})]),el("p",{className:"m",textContent:D.promo?"Your promo code is re-applied when you save.":""}))}
+async function save(){const b=document.getElementById("sv"),er=document.getElementById("er");er.textContent="";b.disabled=true;
+ try{const r=await fetch("api/order-edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:ID,t:T,items:items,zone:D.zone,address:D.address,city:D.city,phone:D.phone})});const j=await r.json().catch(()=>({}));
+  if(!r.ok){er.textContent=j.error||"Could not save your changes.";b.disabled=false;return}
+  msg("Order updated","New total: "+eg(j.total)+". We've sent you a confirmation.");
+ }catch(_){er.textContent="Network error. Please try again.";b.disabled=false}}
+(async()=>{
+ try{const r=await fetch("api/order-edit?id="+encodeURIComponent(ID)+"&t="+encodeURIComponent(T));const j=await r.json().catch(()=>({}));
+  if(!r.ok)return msg("Link not valid",j.error||"This edit link is invalid or has expired.");
+  D=j;if(!D.editable)return msg("Order can't be edited",["New","Pending"].includes(D.status)?"This order can't be edited online. Contact support@eather.online.":"This order is already "+String(D.status).toLowerCase()+" and can no longer be edited online.");
+  items=D.items.map(i=>({id:String(i.id),size:i.size,qty:i.qty}));draw();
+ }catch(_){msg("Something went wrong","Please try again later.")}
+})();
+</script></body></html>

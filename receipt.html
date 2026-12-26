@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EATHER Receipt</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="receipt-print.css">
+<style>
+@page { size: 148mm 182mm; margin: 0; }
+*{margin:0}
+body{background:#eceae6;padding:24px 14px;font-family:Inter,Arial,sans-serif;color:#111}
+.pb{display:block;margin:0 auto 18px;background:#000;color:#fff;border:0;border-radius:999px;padding:11px 30px;font:500 12px Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+#r .rc{box-shadow:0 10px 40px rgba(0,0,0,.10)}
+.msg{max-width:148mm;margin:0 auto;background:#fbfaf8;padding:12mm;line-height:1.8;text-align:center}
+@media print{body{background:#fff;padding:0}.pb{display:none}#r .rc{box-shadow:none}}
+</style><link rel="stylesheet" href="motion.css"><script>document.documentElement.classList.add('js')</script><script src="motion.js" defer></script><script src="receipt-print.js"></script></head><body>
+<button class="pb" onclick="print()">Print receipt</button>
+<main id="r"></main>
+<script>
+const q=(()=>{const o=new URLSearchParams();try{new URLSearchParams(location.search.replace(/&amp;/gi,"&")).forEach((v,k)=>{k=k.replace(/^(amp;)+/i,"").trim();if(k&&!o.has(k))o.set(k,v)})}catch(_){}return o})();
+const R=document.getElementById("r");
+function show(d){document.title="EATHER Receipt "+d.id;R.innerHTML=EatherReceipt.html(d)}
+function fail(bad){R.innerHTML='<div class="msg">'+(bad?"This receipt link can't be opened. Reply to your order email or contact <b>support@eather.online</b> with your order number and we'll resend it.":"This receipt link is invalid or has expired.")+"</div>"}
+const LEG=q.get("legacy")==="1"||(!q.get("t")&&(q.get("name")||q.get("lines")));
+if(LEG){const d={};q.forEach((v,k)=>d[k]=v);if(d.id)show(d);else fail()}
+else(async()=>{let bad=false,D={};try{const r=await fetch("api/receipt?id="+encodeURIComponent((q.get("id")||"").trim())+"&t="+encodeURIComponent((q.get("t")||"").trim()));if(r.ok)D=await r.json();else if(r.status===403)bad=true}catch(_){}
+if(D&&D.id)show(D);else fail(bad)})();
+</script></body></html>

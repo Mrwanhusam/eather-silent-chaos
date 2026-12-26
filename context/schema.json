@@ -1,0 +1,105 @@
+{
+  "version": "4",
+  "tables": [
+    {
+      "name": "eather_tickets",
+      "columns": [
+        {"name": "id", "type": "serial primary key"},
+        {"name": "ticket_no", "type": "text not null"},
+        {"name": "name", "type": "text not null"},
+        {"name": "email", "type": "text not null"},
+        {"name": "phone", "type": "text"},
+        {"name": "order_no", "type": "text"},
+        {"name": "topic", "type": "text not null"},
+        {"name": "message", "type": "text not null"},
+        {"name": "status", "type": "text not null default 'Open'"},
+        {"name": "notes", "type": "text"},
+        {"name": "created_at", "type": "timestamptz default now()"}
+      ],
+      "indexes": [
+        {"columns": ["created_at"]},
+        {"columns": ["status"]}
+      ]
+    },
+    {
+      "name": "eather_orders",
+      "columns": [
+        {"name": "id", "type": "serial primary key"},
+        {"name": "order_no", "type": "text not null"},
+        {"name": "name", "type": "text not null"},
+        {"name": "email", "type": "text not null"},
+        {"name": "phone", "type": "text not null"},
+        {"name": "address", "type": "text not null"},
+        {"name": "city", "type": "text not null"},
+        {"name": "zone", "type": "text not null"},
+        {"name": "payment", "type": "text not null"},
+        {"name": "reference", "type": "text"},
+        {"name": "promo", "type": "text"},
+        {"name": "lines", "type": "text not null"},
+        {"name": "subtotal", "type": "integer not null"},
+        {"name": "shipping", "type": "integer not null"},
+        {"name": "discount", "type": "numeric not null default 0"},
+        {"name": "total", "type": "numeric not null"},
+        {"name": "status", "type": "text not null default 'New'"},
+        {"name": "created_at", "type": "timestamptz default now()"},
+        {"name": "wa_status", "type": "text"},
+        {"name": "wa_message_id", "type": "text"},
+        {"name": "items_json", "type": "text"},
+        {"name": "edited_at", "type": "timestamptz"}
+      ],
+      "indexes": [
+        {"columns": ["wa_message_id"]},
+        {"columns": ["order_no"], "unique": true},
+        {"columns": ["created_at"]}
+      ]
+    },
+    {
+      "name": "eather_rate_limits",
+      "columns": [
+        {"name": "id", "type": "serial primary key"},
+        {"name": "bucket", "type": "text not null"},
+        {"name": "ip", "type": "text not null"},
+        {"name": "created_at", "type": "timestamptz default now()"}
+      ],
+      "indexes": [
+        {"columns": ["bucket", "ip", "created_at"]}
+      ]
+    },
+    {
+      "name": "promo_codes",
+      "columns": [
+        {"name": "id", "type": "serial primary key"},
+        {"name": "code", "type": "text not null"},
+        {"name": "type", "type": "text not null"},
+        {"name": "percent", "type": "integer"},
+        {"name": "min_order", "type": "integer"},
+        {"name": "expires_at", "type": "timestamptz"},
+        {"name": "max_uses", "type": "integer"},
+        {"name": "once_per_customer", "type": "boolean not null default false"},
+        {"name": "active", "type": "boolean not null default true"},
+        {"name": "uses", "type": "integer not null default 0"},
+        {"name": "created_at", "type": "timestamptz default now()"}
+      ],
+      "indexes": [
+        {"columns": ["code"], "unique": true}
+      ]
+    },
+    {
+      "name": "promo_redemptions",
+      "columns": [
+        {"name": "id", "type": "serial primary key"},
+        {"name": "code_id", "type": "integer not null"},
+        {"name": "code", "type": "text not null"},
+        {"name": "phone", "type": "text"},
+        {"name": "once_key", "type": "text"},
+        {"name": "order_no", "type": "text"},
+        {"name": "discount", "type": "integer not null default 0"},
+        {"name": "created_at", "type": "timestamptz default now()"}
+      ],
+      "indexes": [
+        {"columns": ["code_id"]},
+        {"columns": ["code_id", "once_key"], "unique": true}
+      ]
+    }
+  ]
+}
